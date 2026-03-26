@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Политика конфиденциальности — ПОЛКА</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0D0D10;--bg3:#141418;--brd:#1E1E26;--text:#F0F0F2;--muted:#686878;--ac:#FF5500;--fn:'JetBrains Mono','SF Mono',monospace}
+body{background:var(--bg);color:var(--text);font-family:var(--fn);font-size:13px;line-height:1.7;padding:40px 20px}
+.wrap{max-width:640px;margin:0 auto}
+a{color:var(--ac);text-decoration:none}
+h1{font-size:22px;font-weight:700;margin-bottom:24px}
+h2{font-size:15px;font-weight:700;margin:28px 0 10px;color:var(--ac)}
+p{color:var(--muted);margin-bottom:14px}
+.back{display:inline-block;margin-bottom:24px;font-size:11px;color:var(--muted);border:1px solid var(--brd);padding:6px 14px;border-radius:6px}
+.back:hover{border-color:var(--ac);color:var(--ac)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="./" class="back">← На главную</a>
+<h1>Политика конфиденциальности</h1>
+<p>Последнее обновление: март 2026</p>
+
+<h2>1. Какие данные собирает ПОЛКА</h2>
+<p>Расширение ПОЛКА работает локально в браузере. Мы собираем минимум данных, необходимый для работы сервиса:</p>
+<p><b style="color:var(--text)">Данные страницы WB</b> — содержимое страниц Wildberries (выдача, карточки, отзывы) парсится локально и отправляется на наш сервер для анализа AI-моделью. Данные не сохраняются после обработки запроса.</p>
+<p><b style="color:var(--text)">WB API токен</b> — если вы его ввели, токен хранится локально в chrome.storage и используется для запросов к WB API от вашего имени. Токен не передаётся на наши серверы.</p>
+<p><b style="color:var(--text)">Device ID</b> — анонимный идентификатор устройства (UUID), генерируется при установке. Используется для подсчёта дневных лимитов запросов.</p>
+<p><b style="color:var(--text)">Лицензионный ключ</b> — если вы приобрели подписку, ключ проверяется через наш сервер для определения тарифа.</p>
+
+<h2>2. Что мы НЕ собираем</h2>
+<p>Мы не собираем: имя, email (кроме покупки подписки), историю браузера, данные других сайтов, пароли, платёжные данные. Мы не используем трекеры и аналитику.</p>
+
+<h2>3. Как обрабатываются запросы к AI</h2>
+<p>Ваши вопросы и данные страницы отправляются на наш бэкенд (Railway), который пересылает их в Anthropic Claude API. Anthropic не использует данные API-запросов для обучения моделей. Мы не логируем содержимое запросов — только метаданные (device_id, тип страницы, модель, время ответа).</p>
+
+<h2>4. Хранение данных</h2>
+<p>История чатов хранится локально в chrome.storage вашего браузера. На сервере хранятся: лицензии (email, план, срок действия), счётчики дневных запросов (device_id + дата + количество). Счётчики автоматически удаляются через 30 дней.</p>
+
+<h2>5. Удаление данных</h2>
+<p>Удалите расширение — все локальные данные удалятся автоматически. Для удаления серверных данных (лицензия) напишите на <a href="mailto:support@polka.ai">support@polka.ai</a>.</p>
+
+<h2>6. Контакты</h2>
+<p>Вопросы по конфиденциальности: <a href="mailto:support@polka.ai">support@polka.ai</a> или <a href="https://t.me/polkaWB_bot">Telegram-бот</a>.</p>
+</div>
+</body>
+</html>

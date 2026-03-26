@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ПОЛКА — AI-агент для продавцов Wildberries</title>
+<meta name="description" content="AI-агент прямо на странице Wildberries. Анализирует нишу, карточки, рекламу, отзывы — и выполняет действия за тебя.">
+<meta property="og:title" content="ПОЛКА — AI-агент для продавцов Wildberries">
+<meta property="og:description" content="Анализ ниши, SEO-аудит, управление рекламой, ответы на отзывы — Chrome-расширение, работает прямо на WB.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://podckova28-debug.github.io/polka-site/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0D0D10;--bg2:#060608;--bg3:#141418;--bg4:#1A1A22;--brd:#1E1E26;--brd2:#2A2A36;--brd3:#353545;--text:#F0F0F2;--text2:#D0D0D8;--muted:#686878;--dim:#44444E;--ac:#FF5500;--ac2:#FF7733;--green:#00E676;--gold:#FFB300;--red:#FF3B5C;--fn:'JetBrains Mono','SF Mono',monospace}
+html{scroll-behavior:smooth}body{background:var(--bg);color:var(--text);font-family:var(--fn);font-size:13px;line-height:1.6;overflow-x:hidden}a{color:inherit;text-decoration:none}::selection{background:var(--ac);color:#000}
+nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:14px 32px;border-bottom:1px solid var(--brd);background:rgba(6,6,8,.9);backdrop-filter:blur(14px)}
+.nl{display:flex;align-items:center;gap:8px}.ni{width:26px;height:26px;border-radius:6px;background:var(--ac);display:flex;align-items:center;justify-content:center}.nn{font-weight:800;font-size:13px;color:var(--ac);letter-spacing:.1em}.nr{display:flex;align-items:center;gap:20px}.nk{font-size:10px;color:var(--muted);transition:color .15s}.nk:hover{color:var(--text)}.nc{font-size:10px;font-weight:700;color:#000;background:var(--ac);padding:6px 14px;border-radius:5px;transition:all .15s}.nc:hover{background:var(--ac2)}
+
+/* HERO */
+.hero{display:grid;grid-template-columns:1fr 340px;gap:40px;align-items:center;max-width:960px;margin:0 auto;padding:56px 32px 40px}
+.hero-text h1{font-size:34px;font-weight:800;line-height:1.15;margin-bottom:12px}.hero-text h1 em{color:var(--ac);font-style:normal}
+.hero-text p{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:20px;max-width:420px}
+.hero-actions{display:flex;gap:10px;margin-bottom:10px}
+.btn-p{display:inline-flex;align-items:center;gap:6px;background:var(--ac);color:#000;font-family:var(--fn);font-size:12px;font-weight:700;padding:10px 22px;border-radius:7px;border:none;cursor:pointer;transition:all .15s}.btn-p:hover{background:var(--ac2)}
+.btn-g{display:inline-flex;align-items:center;gap:6px;background:transparent;color:var(--text2);font-family:var(--fn);font-size:11px;padding:9px 18px;border-radius:7px;border:1px solid var(--brd2);cursor:pointer;transition:all .15s}.btn-g:hover{border-color:var(--ac);color:var(--ac)}
+.hero-note{font-size:10px;color:var(--dim)}
+
+/* MOCK CHAT — pixel-accurate из styles.css расширения */
+.mock{width:340px;background:#0D0D10;border:1px solid #282834;border-radius:18px;overflow:hidden;box-shadow:0 12px 48px rgba(0,0,0,.6),0 0 0 1px rgba(255,85,0,.08);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.mock-hdr{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #1E1E26;background:#060608}
+.mock-logo{width:24px;height:24px;border-radius:6px;background:#FF5500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mock-title{font-weight:700;font-size:12px;color:#F0F0F2;flex:1}
+.mock-tag{font-size:8px;padding:2px 6px;border-radius:100px;background:rgba(255,85,0,.1);border:1px solid rgba(255,85,0,.2);color:#FF5500;letter-spacing:.05em;text-transform:uppercase}
+.mock-dots{display:flex;gap:3px}.mock-dot{width:7px;height:7px;border-radius:50%;background:#282834}.mock-dot:hover{background:#FF5500}
+.mock-msgs{padding:10px 12px;display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:hidden}
+.m-u{align-self:flex-end;max-width:82%;background:#FF5500;color:#000;font-weight:500;padding:8px 11px;border-radius:12px;border-bottom-right-radius:3px;font-size:11.5px;line-height:1.5}
+.m-b{align-self:flex-start;max-width:88%;background:#141418;border:1px solid #1E1E26;color:#F0F0F2;padding:8px 11px;border-radius:12px;border-bottom-left-radius:3px;font-size:11.5px;line-height:1.55}
+.m-b b{font-weight:600}.m-b .r{color:#FF3B5C}.m-b .y{color:#FFB300}.m-b .g{color:#00E676}
+.mock-act{background:rgba(255,85,0,.06);border:1px solid rgba(255,85,0,.2);border-radius:7px;padding:7px 10px;margin-top:6px;font-size:10px;display:flex;gap:6px;align-items:center}
+.mock-act-btn{background:#FF5500;color:#fff;border:none;border-radius:5px;padding:4px 10px;font-size:9px;font-weight:700;cursor:default;font-family:inherit}
+.mock-act-skip{background:none;border:1px solid #2A2A36;color:#686878;border-radius:5px;padding:4px 10px;font-size:9px;cursor:default;font-family:inherit}
+.mock-hints{padding:6px 12px 10px;display:flex;gap:4px;flex-wrap:wrap}
+.mock-hint{padding:4px 9px;border-radius:100px;border:1px solid #282834;background:transparent;color:#686878;font-size:9.5px;cursor:default;font-family:inherit}
+.mock-input{display:flex;gap:6px;padding:8px 12px;border-top:1px solid #1E1E26;background:#060608;align-items:center}
+.mock-inp{flex:1;background:#141418;border:1px solid #282834;border-radius:8px;padding:7px 10px;color:#F0F0F2;font-size:11px;font-family:inherit;outline:none}
+.mock-inp::placeholder{color:#2A2A36}
+.mock-send{width:28px;height:28px;border-radius:7px;background:#FF5500;border:none;display:flex;align-items:center;justify-content:center;color:#000;flex-shrink:0}
+.mock-counter{text-align:center;font-size:8px;color:#686878;padding:0 0 6px;letter-spacing:.04em}
+
+/* STATS */
+.stats{display:flex;justify-content:center;gap:40px;padding:20px;border-top:1px solid var(--brd);border-bottom:1px solid var(--brd);background:var(--bg2)}
+.st-n{font-size:22px;font-weight:800;color:var(--ac)}.st-l{font-size:9px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:1px}
+
+/* SECTIONS */
+.sec{max-width:960px;margin:0 auto;padding:40px 32px}
+.sec-l{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ac);margin-bottom:8px}
+.sec-t{font-size:22px;font-weight:800;margin-bottom:8px;line-height:1.2}
+.sec-d{font-size:11px;color:var(--muted);max-width:460px;margin-bottom:24px;line-height:1.7}
+.sec-c{text-align:center}.sec-c .sec-d{margin-left:auto;margin-right:auto}
+.alt{background:var(--bg2);border-top:1px solid var(--brd);border-bottom:1px solid var(--brd)}
+
+/* FEATURES */
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.fc{background:var(--bg3);border:1px solid var(--brd);border-radius:9px;padding:18px 16px;transition:border-color .2s}
+.fc:hover{border-color:var(--brd3)}
+.fc-i{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:15px}
+.fc-i.o{background:rgba(255,85,0,.1)}.fc-i.g{background:rgba(0,230,118,.08)}.fc-i.gl{background:rgba(255,179,0,.08)}
+.fc h3{font-size:12px;font-weight:700;margin-bottom:4px}.fc p{font-size:10px;color:var(--muted);line-height:1.6}
+
+/* PAGE TAGS */
+.tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px}
+.tag{font-size:9px;padding:4px 10px;border-radius:5px;border:1px solid var(--brd);color:var(--muted);transition:all .15s}
+.tag:hover{border-color:var(--ac);color:var(--ac)}
+
+/* PRICING */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cd{background:var(--bg3);border:1px solid var(--brd);border-radius:10px;padding:22px 18px;display:flex;flex-direction:column}
+.cd.ft{border:2px solid var(--ac)}.cd.gd{border:1px solid rgba(255,179,0,.3)}
+.cd-tier{font-size:8px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:2px 8px;border-radius:4px;display:inline-block;margin-bottom:12px;width:fit-content}
+.t-fr{background:rgba(255,255,255,.05);color:var(--muted)}.t-pr{background:rgba(255,85,0,.12);color:var(--ac);border:1px solid rgba(255,85,0,.25)}.t-mx{background:rgba(255,179,0,.1);color:var(--gold);border:1px solid rgba(255,179,0,.25)}
+.cd-price{font-size:32px;font-weight:800}.cd-per{font-size:11px;color:var(--muted)}.cd-price-free{font-size:32px;font-weight:800;color:var(--muted)}
+.cd-sub{font-size:10px;color:var(--muted);margin:4px 0 14px}
+.fl{list-style:none;flex:1}.fi{display:flex;align-items:center;gap:6px;padding:3px 0;font-size:10px}.fi.off{color:var(--dim)}
+.ck{width:11px;height:11px;flex-shrink:0}
+.ct{display:block;text-align:center;padding:9px;border-radius:6px;font-family:var(--fn);font-size:10px;font-weight:700;letter-spacing:.04em;margin-top:14px;transition:all .12s;border:1px solid transparent;cursor:pointer}
+.ct-fr{background:var(--bg);border-color:var(--brd);color:var(--muted)}.ct-fr:hover{border-color:var(--muted);color:var(--text)}
+.ct-pr{background:var(--ac);color:#000;border:none}.ct-pr:hover{background:var(--ac2)}
+.ct-mx{background:transparent;border-color:var(--gold);color:var(--gold)}.ct-mx:hover{background:rgba(255,179,0,.08)}
+
+/* STEPS */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.stp{padding:20px 16px;background:var(--bg3);border:1px solid var(--brd);border-radius:10px;text-align:center}
+.stp-n{font-size:28px;font-weight:800;color:var(--ac);margin-bottom:4px}
+.stp h3{font-size:12px;font-weight:700;margin-bottom:4px}.stp p{font-size:10px;color:var(--muted);line-height:1.6}
+
+/* FAQ */
+.fq{max-width:560px;margin:0 auto}.fqi{border-bottom:1px solid var(--brd)}
+.fqq{display:flex;align-items:center;justify-content:space-between;padding:12px 0;cursor:pointer;font-size:11px;font-weight:700;gap:10px;transition:color .15s}.fqq:hover{color:var(--ac)}
+.fqa{font-size:10px;color:var(--muted);padding-bottom:12px;line-height:1.7;display:none}
+.fqi.open .fqa{display:block}.fqi.open .fqar{transform:rotate(180deg)}.fqar{color:var(--muted);font-size:12px;flex-shrink:0;transition:transform .2s}
+
+/* CTA BOTTOM */
+.cta-b{text-align:center}.cta-b h2{font-size:20px;font-weight:800;margin-bottom:8px}.cta-b p{font-size:11px;color:var(--muted);margin-bottom:18px}
+
+/* FOOTER */
+footer{padding:20px 32px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--brd);font-size:9px;color:var(--dim)}
+.fl-links{display:flex;gap:14px}.fl-links a{color:var(--muted);font-size:9px;transition:color .12s}.fl-links a:hover{color:var(--ac)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  nav{padding:10px 16px}.nr .nk{display:none}
+  .hero{grid-template-columns:1fr;padding:40px 16px 28px;gap:24px}.hero-text h1{font-size:26px}.mock{width:100%;max-width:360px;margin:0 auto}
+  .sec{padding:32px 16px}
+  .feats,.cards,.steps{grid-template-columns:1fr}
+  .stats{flex-wrap:wrap;gap:16px;padding:14px}
+  footer{flex-direction:column;gap:8px;text-align:center}
+}
+@media(max-width:480px){.hero-text h1{font-size:22px}.hero-actions{flex-direction:column}.btn-p,.btn-g{width:100%;justify-content:center}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nl"><div class="ni"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="#000" opacity=".9"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="#000" opacity=".9"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="#000" opacity=".9"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="#000" opacity=".5"/></svg></div><span class="nn">ПОЛКА</span></a>
+  <div class="nr"><a href="#features" class="nk">Возможности</a><a href="#pricing" class="nk">Тарифы</a><a href="#faq" class="nk">FAQ</a><a href="https://t.me/polkaai_wb" class="nk">Telegram</a><a href="#" class="nc">Установить</a></div>
+</nav>
+
+<!-- HERO + MOCK CHAT -->
+<section class="hero">
+  <div class="hero-text">
+    <h1>AI-агент который <em>управляет</em> твоим магазином на WB</h1>
+    <p>Анализирует воронку, управляет рекламой, отвечает на отзывы, оптимизирует цены и контент — прямо на странице Wildberries. Не переключаясь.</p>
+    <div class="hero-actions">
+      <a href="#" class="btn-p"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Установить бесплатно</a>
+      <a href="#demo" class="btn-g">Демо ↓</a>
+    </div>
+    <div class="hero-note">Бесплатно · 30 запросов/день · Без регистрации</div>
+  </div>
+
+  <!-- PIXEL-ACCURATE MOCK из styles.css -->
+  <div class="mock" id="demo">
+    <div class="mock-hdr">
+      <div class="mock-logo"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="#000" opacity=".9"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="#000" opacity=".9"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="#000" opacity=".9"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="#000" opacity=".5"/></svg></div>
+      <span class="mock-title">ПОЛКА</span>
+      <span class="mock-tag">Карточка</span>
+      <div class="mock-dots"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span></div>
+    </div>
+    <div class="mock-msgs">
+      <div class="m-u">Проведи аудит этой карточки</div>
+      <div class="m-b">
+        <b>Арт. 285673421 — удовлетворительно</b><br><br>
+        <span class="r">🔴</span> Описание 47 символов — пусто. Нужно 300–400 с ключами.<br>
+        <span class="r">🔴</span> Товар только на Коледино — ИЛ страдает.<br>
+        <span class="y">🟡</span> 4 фото — добавь до 7+, нет видео.<br>
+        <span class="g">🟢</span> Рейтинг 4.7, 89 отзывов, цена −8% от медианы.
+        <div class="mock-act">
+          <span style="color:#C0C0D0">Написать SEO-текст?</span>
+          <span class="mock-act-btn">Напиши</span>
+          <span class="mock-act-skip">Потом</span>
+        </div>
+      </div>
+    </div>
+    <div class="mock-hints">
+      <span class="mock-hint">Напиши описание</span>
+      <span class="mock-hint">Оптимальная цена?</span>
+      <span class="mock-hint">Сравни с конкурентом</span>
+    </div>
+    <div class="mock-input">
+      <div class="mock-inp" style="color:#2A2A36">Спроси об этой странице...</div>
+      <div class="mock-send"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
+    </div>
+    <div class="mock-counter">27 из 30 запросов сегодня</div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div style="text-align:center"><div class="st-n">13</div><div class="st-l">страниц WB</div></div>
+  <div style="text-align:center"><div class="st-n">15</div><div class="st-l">действий API</div></div>
+  <div style="text-align:center"><div class="st-n">&lt;3с</div><div class="st-l">ответ</div></div>
+  <div style="text-align:center"><div class="st-n">WB + MPStats</div><div class="st-l">данные</div></div>
+</div>
+
+<!-- FEATURES -->
+<section class="sec" id="features">
+  <div class="sec-l">Возможности</div>
+  <div class="sec-t">Не дашборд. Агент.</div>
+  <div class="sec-d">Спрашиваешь на русском — получаешь конкретный ответ с цифрами. Нажимаешь кнопку — агент выполняет действие через WB API.</div>
+  <div class="feats">
+    <div class="fc"><div class="fc-i o"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF5500" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><h3>Воронка продаж</h3><p>Показы → клики → корзина → заказ → выкуп. Бенчмарки по нише. Диагностика узкого места.</p></div>
+    <div class="fc"><div class="fc-i o"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF5500" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg></div><h3>Реклама — 4 стратегии</h3><p>Новинка, Универсальная, Экономия, ТОП. Ставки, минус-фразы, создание РК. Автоанализ ДРР и CTR.</p></div>
+    <div class="fc"><div class="fc-i g"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div><h3>Ответы на отзывы</h3><p>Генерация + отправка в 1 клик. Массово до 50 штук. Негатив, позитив, вопросы покупателей.</p></div>
+    <div class="fc"><div class="fc-i gl"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFB300" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><h3>SEO-генерация контента</h3><p>Заголовок, описание, характеристики по правилам WB 2026. Применение в карточку одной кнопкой. Per-field.</p></div>
+    <div class="fc"><div class="fc-i o"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF5500" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><h3>Цены, юнит-экономика, P&L</h3><p>Маржа по каждому товару. Breakeven, 3 сценария. Изменение цены через API. Защита от карантина.</p></div>
+    <div class="fc"><div class="fc-i g"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><h3>Анализ ниши + конкурентов</h3><p>Барьеры входа, стартовый бюджет. Глубокий разбор конкурента: продажи, ключи, уязвимости. Сравнение.</p></div>
+    <div class="fc"><div class="fc-i gl"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFB300" stroke-width="2" stroke-linecap="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div><h3>Поставки и локализация</h3><p>Остатки по складам, индекс локализации, подсорт по размерам. Рекомендация куда отгрузить.</p></div>
+    <div class="fc"><div class="fc-i o"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF5500" stroke-width="2" stroke-linecap="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div><h3>Экспертная база WB 2026</h3><p>Знания Seoremica, Акулы WB, Рыжий М. Комиссии, кластеры, ранжирование, бустер, Топ-2. Актуально.</p></div>
+    <div class="fc"><div class="fc-i g"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="2" stroke-linecap="round"><rect x="1" y="3" width="22" height="18" rx="2"/><line x1="1" y1="9" x2="23" y2="9"/></svg></div><h3>Smart-подсказки</h3><p>Хинты адаптируются к странице: «32% рекламы — дорого входить?», «Только 8 отзывов — как набрать?». Нажал — получил ответ.</p></div>
+  </div>
+</section>
+
+<!-- PAGE TAGS -->
+<div class="sec sec-c" style="padding:24px 32px">
+  <div class="sec-l">13 типов страниц</div>
+  <div style="font-size:11px;color:var(--muted)">Агент адаптируется к странице, на которой ты находишься</div>
+  <div class="tags"><span class="tag">Поиск</span><span class="tag">Карточка</span><span class="tag">Категория</span><span class="tag">Реклама</span><span class="tag">Отзывы</span><span class="tag">Вопросы</span><span class="tag">Воронка</span><span class="tag">Контент</span><span class="tag">Товары</span><span class="tag">Цены</span><span class="tag">Поставки</span><span class="tag">Финансы</span><span class="tag">Бренд</span></div>
+</div>
+
+<!-- PRICING -->
+<section class="sec" id="pricing">
+  <div class="sec-c" style="margin-bottom:20px"><div class="sec-l">Тарифы</div><div class="sec-t">Начни бесплатно</div></div>
+  <div class="cards">
+    <div class="cd"><span class="cd-tier t-fr">Free</span><div class="cd-price-free">0 ₽</div><div class="cd-sub">Без регистрации</div><ul class="fl"><li class="fi"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Анализ выдачи и карточек</li><li class="fi"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>30 запросов/день</li><li class="fi"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Smart-подсказки</li><li class="fi off"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#2A2A36" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>WB API</li><li class="fi off"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#2A2A36" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Действия</li><li class="fi off"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#2A2A36" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>MPStats</li></ul><a href="#" class="ct ct-fr">Скачать</a></div>
+    <div class="cd ft"><span class="cd-tier t-pr">Pro</span><div><span class="cd-price">4 990 ₽</span><span class="cd-per"> / мес</span></div><div class="cd-sub">Полное управление</div><ul class="fl"><li class="fi"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>100 запросов/день</li><li class="fi"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>WB API — продажи, реклама</li><li class="fi"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>15 действий через API</li><li class="fi"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>SEO + ответы на отзывы</li><li class="fi"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Воронка + P&L</li><li class="fi off"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#2A2A36" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>MPStats</li></ul><a href="#" class="ct ct-pr">Купить Pro →</a></div>
+    <div class="cd gd"><span class="cd-tier t-mx">Max</span><div><span class="cd-price">14 990 ₽</span><span class="cd-per"> / мес</span></div><div class="cd-sub">Данные рынка</div><ul class="fl"><li class="fi"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#FFB300" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Всё из Pro</li><li class="fi"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#FFB300" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>300 запросов/день</li><li class="fi"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#FFB300" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>MPStats — конкуренты, ключи</li><li class="fi"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#FFB300" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Глубокий анализ конкурента</li><li class="fi"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#FFB300" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Batch до 50 товаров</li><li class="fi"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#FFB300" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Sonnet AI</li></ul><a href="#" class="ct ct-mx">Купить Max →</a></div>
+  </div>
+</section>
+
+<!-- STEPS -->
+<section class="sec alt">
+  <div class="sec-c" style="margin-bottom:16px"><div class="sec-l">Старт за 30 секунд</div><div class="sec-t">Установка</div></div>
+  <div class="steps">
+    <div class="stp"><div class="stp-n">1</div><h3>Установи</h3><p>Chrome Web Store → «ПОЛКА» → «Установить». Без регистрации.</p></div>
+    <div class="stp"><div class="stp-n">2</div><h3>Открой WB</h3><p>wildberries.ru или seller.wildberries.ru — оранжевая кнопка внизу справа.</p></div>
+    <div class="stp"><div class="stp-n">3</div><h3>Спроси</h3><p>«Стоит ли заходить?», «Аудит карточки», «Почему падают продажи?»</p></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="sec" id="faq">
+  <div class="sec-c" style="margin-bottom:16px"><div class="sec-l">FAQ</div><div class="sec-t">Часто спрашивают</div></div>
+  <div class="fq">
+    <div class="fqi"><div class="fqq">Как агент получает данные?<span class="fqar">▾</span></div><div class="fqa">Читает DOM текущей страницы WB. На Pro/Max — подключает WB API через твой токен: продажи, реклама, остатки, отзывы, финансы.</div></div>
+    <div class="fqi"><div class="fqq">Мои данные в безопасности?<span class="fqar">▾</span></div><div class="fqa">WB-токен хранится только в браузере (chrome.storage.local). На сервер уходят только данные страницы и вопрос. Не собираем, не продаём.</div></div>
+    <div class="fqi"><div class="fqq">Где взять WB API токен?<span class="fqar">▾</span></div><div class="fqa">seller.wildberries.ru → Настройки → Доступ к API → токен с правами Статистика, Аналитика, Реклама, Вопросы. Вставь в ⚙️.</div></div>
+    <div class="fqi"><div class="fqq">Чем отличается от MPStats / Sellmonitor?<span class="fqar">▾</span></div><div class="fqa">ПОЛКА — не дашборд с графиками, а агент. Спрашиваешь на русском — получаешь ответ с конкретикой. Плюс выполняет действия: цены, ставки, отзывы, SEO.</div></div>
+    <div class="fqi"><div class="fqq">Можно отменить подписку?<span class="fqar">▾</span></div><div class="fqa">Да, в любой момент. Доступ до конца оплаченного периода.</div></div>
+  </div>
+</section>
+
+<!-- CTA BOTTOM -->
+<section class="sec cta-b alt">
+  <h2>Начни продавать <span style="color:var(--ac)">умнее</span></h2>
+  <p>30 секунд до первого анализа</p>
+  <a href="#" class="btn-p" style="padding:12px 28px">Установить бесплатно</a>
+</section>
+
+<footer>
+  <div>© 2025-2026 ПОЛКА</div>
+  <div class="fl-links"><a href="https://podckova28-debug.github.io/polka-site/privacy.html">Конфиденциальность</a><a href="https://t.me/polkaai_wb">Telegram</a><a href="https://t.me/polkaWB_bot">Поддержка</a><a href="mailto:support@polka.ai">Email</a></div>
+</footer>
+
+<script>document.querySelectorAll('.fqq').forEach(el=>el.addEventListener('click',()=>el.parentElement.classList.toggle('open')));document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{e.prevent
